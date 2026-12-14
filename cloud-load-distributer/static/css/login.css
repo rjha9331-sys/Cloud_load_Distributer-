@@ -1,0 +1,134 @@
+/* Login page: left = live topology, right = sign-in form. */
+body.login { min-height: 100vh; background: var(--ink); }
+
+.login-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(380px, 1fr);
+  min-height: 100vh;
+}
+
+/* ----- left panel ----- */
+.stage {
+  position: relative;
+  display: flex; flex-direction: column; justify-content: space-between;
+  gap: 32px;
+  padding: 44px 56px;
+  color: var(--ink-text);
+  background:
+    linear-gradient(var(--ink-line) 1px, transparent 1px) 0 0 / 100% 48px,
+    linear-gradient(90deg, var(--ink-line) 1px, transparent 1px) 0 0 / 48px 100%,
+    var(--ink);
+  background-blend-mode: soft-light;
+  overflow: hidden;
+}
+.stage::after { /* fade the grid out toward the edges */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, transparent 25%, var(--ink) 85%);
+}
+.stage > * { position: relative; z-index: 1; }
+
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; letter-spacing: .01em; }
+.brand-mark { width: 34px; height: 34px; flex: none; }
+
+.stage-copy h1 {
+  font-size: clamp(28px, 3.1vw, 40px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  max-width: 17em;
+  color: #fff;
+}
+.stage-copy p { margin-top: 14px; max-width: 30em; color: var(--ink-muted); font-size: 16px; }
+
+.topology { width: 100%; max-width: 640px; height: auto; align-self: center; }
+.topology text { font-family: var(--font); }
+.t-node rect { fill: var(--ink-2); stroke: var(--ink-line); stroke-width: 1.5; }
+.t-node .t-name { fill: #fff; font-size: 13px; font-weight: 600; }
+.t-node .t-state { font-size: 11px; font-weight: 600; }
+.t-ok { fill: #4ade9d; }
+.t-down { fill: #ff8a80; }
+.t-led { fill: #4ade9d; }
+.t-link { fill: none; stroke: var(--ink-line); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.t-packet { fill: #6b98ff; }
+.t-packet.t-b { fill: #fff; }
+.t-lb rect { fill: var(--signal); stroke: #5d86ff; }
+.t-lb text { fill: #fff; font-size: 13px; font-weight: 700; }
+
+/* Server 2 fails for a few seconds, the balancer routes around it. */
+.fail-link  { animation: fail-link 14s infinite; }
+.fail-ok    { animation: fail-ok 14s infinite; }
+.fail-bad   { opacity: 0; animation: fail-bad 14s infinite; }
+.fail-led   { animation: fail-led 14s infinite; }
+.fail-pkts  { animation: fail-pkts 14s infinite; }
+@keyframes fail-pkts { 0%, 44% { opacity: 1; } 46%, 78% { opacity: 0; } 80%, 100% { opacity: 1; } }
+@keyframes fail-ok   { 0%, 44% { opacity: 1; } 46%, 78% { opacity: 0; } 80%, 100% { opacity: 1; } }
+@keyframes fail-bad  { 0%, 44% { opacity: 0; } 46%, 78% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes fail-led  { 0%, 44% { fill: #4ade9d; } 46%, 78% { fill: #ff6b5e; } 80%, 100% { fill: #4ade9d; } }
+@keyframes fail-link { 0%, 44% { stroke: var(--ink-line); } 46%, 78% { stroke: #7c3a3a; } 80%, 100% { stroke: var(--ink-line); } }
+@keyframes fail-node { 0%, 44% { stroke: var(--ink-line); } 46%, 78% { stroke: #a84a43; } 80%, 100% { stroke: var(--ink-line); } }
+.fail-node-rect { animation: fail-node 14s infinite; }
+
+.stage-foot { font-size: 13.5px; color: var(--ink-muted); }
+
+/* ----- right panel ----- */
+.form-side {
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 32px;
+  background: var(--paper);
+}
+.login-card { width: 100%; max-width: 380px; }
+.login-card h2 { font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; }
+.login-card .sub { margin-top: 6px; color: var(--muted); }
+
+.login-form { margin-top: 28px; display: grid; gap: 18px; }
+.pw-wrap { position: relative; }
+.pw-wrap .input { padding-right: 76px; }
+.pw-toggle {
+  position: absolute; top: 4px; right: 4px; height: 34px; padding: 0 12px;
+  background: transparent; border: 0; border-radius: 4px;
+  font-size: 13px; font-weight: 600; color: var(--signal); cursor: pointer;
+}
+.pw-toggle:hover { background: rgba(31, 91, 255, .08); }
+
+.remember { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.remember input { width: 16px; height: 16px; accent-color: var(--signal); }
+
+.alert {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 11px 14px;
+  border: 1px solid #efb4af; border-left: 4px solid var(--bad);
+  border-radius: var(--radius);
+  background: var(--bad-bg); color: #7d1f19;
+  font-size: 14px; font-weight: 500;
+}
+.login-form .btn { width: 100%; height: 46px; font-size: 15.5px; }
+
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 22px; padding: 4px; background: #e5eaee; border-radius: 8px; }
+.tabs button { height: 38px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+.tabs button.on { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.field-err { display: block; min-height: 0; margin-top: 5px; font-size: 12.5px; color: var(--bad); }
+.field-hint { display: block; margin-top: 5px; font-size: 12.5px; color: var(--muted); }
+.input.invalid { border-color: var(--bad); }
+.login-form[hidden] { display: none; }
+
+.help { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.help code {
+  font-family: var(--mono); font-size: 12.5px;
+  background: #e5eaee; padding: 2px 6px; border-radius: 4px; color: var(--text);
+  white-space: nowrap;
+}
+
+/* ----- small screens ----- */
+@media (max-width: 900px) {
+  .login-shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .stage { padding: 28px 24px 8px; gap: 12px; }
+  .stage-copy h1 { font-size: 24px; }
+  .stage-copy p, .stage-foot { display: none; }
+  .topology { max-width: 440px; }
+  .form-side { padding: 32px 24px 48px; align-items: flex-start; }
+}
+@media (max-width: 520px) {
+  .topology { display: none; }
+  .stage { justify-content: flex-start; gap: 18px; padding: 24px 24px 26px; }
+  .brand-mark { width: 30px; height: 30px; }
+}

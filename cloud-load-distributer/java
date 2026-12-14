@@ -1,0 +1,37 @@
+
+package com.example.datatypes;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.widget.TextView;
+
+public class MainActivity extends Activity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        // Declare and initialize variables
+        int myInt = 25;
+        double myDouble = 25.75;
+        char myChar = 'A';
+        boolean myBoolean = true;
+        String myString = "Hello Android";
+
+        // Display values
+        String result =
+                "Different Data Types\n\n" +
+                "Integer: " + myInt + "\n\n" +
+                "Double: " + myDouble + "\n\n" +
+                "Char: " + myChar + "\n\n" +
+                "Boolean: " + myBoolean + "\n\n" +
+                "String: " + myString;
+
+        TextView textView = new TextView(this);
+        textView.setText(result);
+        textView.setTextSize(22);
+        textView.setPadding(30, 50, 20, 20);
+
+        setContentView(textView);
+    }
+}

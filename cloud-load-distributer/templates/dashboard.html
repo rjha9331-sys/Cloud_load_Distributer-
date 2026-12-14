@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview - Load Distributer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5bff'/%3E%3Cpath d='M7 16h7M14 16l11-8M14 16h11M14 16l11 8' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body data-algorithm="{{ algorithm }}">
+<div class="app">
+
+  <aside class="side">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="#1f5bff"/>
+        <path d="M7 16h7M14 16l11-8M14 16h11M14 16l11 8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span>Cloud Load<br>Distributer</span>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <a href="#overview" data-view="overview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Overview
+      </a>
+      <a href="#servers" data-view="servers">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
+        Servers
+      </a>
+      <a href="#reports" data-view="reports">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-6M3 20h18"/></svg>
+        Reports
+      </a>
+      <a href="#health" data-view="health">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+        Health log
+      </a>
+      <a href="#settings" data-view="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+        Settings
+      </a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="who"><span>Signed in as</span><strong>{{ admin }}</strong></div>
+      <a href="{{ url_for('logout') }}">Sign out</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;">
+        <h1 id="page-title">Overview</h1>
+        <span class="live" id="live" role="status"><i></i><span id="live-text">Connecting</span></span>
+      </div>
+      <div class="controls">
+        <span class="seg-label" id="algo-label">Algorithm</span>
+        <div class="seg" role="group" aria-labelledby="algo-label" id="algo">
+          <button type="button" data-algo="round_robin" aria-pressed="false">Round robin</button>
+          <button type="button" data-algo="least_connections" aria-pressed="false">Least connections</button>
+        </div>
+        <button class="btn btn-primary btn-small" type="button" id="btn-traffic">Send test traffic</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ================= Overview ================= -->
+      <section class="view" id="view-overview">
+        <div class="kpis">
+          <div class="kpi"><div class="k-label">Total requests</div><div class="k-value" id="k-total">0</div></div>
+          <div class="kpi"><div class="k-label">Last minute</div><div class="k-value"><span id="k-rpm">0</span><span class="k-unit">requests</span></div></div>
+          <div class="kpi"><div class="k-label">Average latency</div><div class="k-value"><span id="k-avg">0</span><span class="k-unit">ms</span></div></div>
+          <div class="kpi"><div class="k-label">Errors (5xx)</div><div class="k-value" id="k-err-wrap"><span id="k-err">0</span><span class="k-unit" id="k-err-rate">0%</span></div></div>
+          <div class="kpi"><div class="k-label">Healthy servers</div><div class="k-value" id="k-healthy">0/0</div></div>
+        </div>
+
+        <div class="grid-main">
+          <div class="panel">
+            <div class="panel-head"><h2>Traffic</h2><span class="note">Requests per 10 seconds, last 5 minutes</span></div>
+            <div class="panel-body"><div class="chart-box"><canvas id="c-timeline" aria-label="Requests over time"></canvas></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Server load</h2><span class="note">Share of all requests</span></div>
+            <ul class="load-list" id="load-list"></ul>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Requests per server</h2></div>
+            <div class="panel-body"><div class="chart-box"><canvas id="c-req" aria-label="Requests handled by each server"></canvas></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Response time</h2><span class="note">Latest health check, in ms</span></div>
+            <div class="panel-body"><div class="chart-box"><canvas id="c-resp" aria-label="Response time of each server"></canvas></div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Recent requests</h2><span class="note">Latest 10</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time</th><th>Client</th><th>Server</th><th>Status</th><th class="num">Latency</th></tr></thead>
+              <tbody id="recent"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Servers ================= -->
+      <section class="view" id="view-servers" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>Add a backend server</h2></div>
+          <div class="panel-body">
+            <form class="add-row" id="add-form" novalidate>
+              <label class="field"><span>Name</span><input class="input" id="s-name" placeholder="Server-1" autocomplete="off" required></label>
+              <label class="field"><span>URL</span><input class="input" id="s-url" placeholder="http://10.0.1.10:5001" autocomplete="off" spellcheck="false" required></label>
+              <button class="btn btn-primary" type="submit">Add server</button>
+            </form>
+            <p class="form-msg err" id="add-msg" role="alert"></p>
+            <p class="hint">The server must answer <code class="mono">GET /health</code> with status 200 to be marked healthy. The distributer checks it every 5 seconds.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Backend servers</h2><span class="note" id="servers-count"></span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>URL</th><th>Status</th><th class="num">Response (ms)</th><th class="num">Active</th><th class="num">Total requests</th><th>Last check</th><th></th></tr></thead>
+              <tbody id="servers"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Reports ================= -->
+      <section class="view" id="view-reports" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Performance report</h2>
+            <a class="btn btn-secondary btn-small" href="/api/report.csv" download>Download CSV</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Server</th><th class="num">Requests</th><th class="num">Avg latency (ms)</th><th class="num">Max latency (ms)</th><th class="num">Errors (5xx)</th><th class="num">Error rate</th></tr></thead>
+              <tbody id="report"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Health log ================= -->
+      <section class="view" id="view-health" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>Health checks</h2><span class="note">Latest 50</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time</th><th>Server</th><th>Status</th><th class="num">Response (ms)</th></tr></thead>
+              <tbody id="health"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Settings ================= -->
+      <section class="view" id="view-settings" hidden>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Change username</h2></div>
+            <div class="panel-body">
+              <form class="form-stack" id="user-form" novalidate>
+                <label class="field"><span>New username</span><input class="input" id="un-new" type="text" autocomplete="username" value="{{ admin }}" required></label>
+                <label class="field"><span>Current password</span><input class="input" id="un-pass" type="password" autocomplete="current-password" required></label>
+                <p class="form-msg" id="un-msg" role="alert"></p>
+                <div><button class="btn btn-primary" type="submit">Save username</button></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>Change password</h2></div>
+            <div class="panel-body">
+              <form class="form-stack" id="pw-form" novalidate>
+                <label class="field"><span>Current password</span><input class="input" id="pw-current" type="password" autocomplete="current-password" required></label>
+                <label class="field"><span>New password</span><input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="8" required></label>
+                <label class="field"><span>Repeat new password</span><input class="input" id="pw-repeat" type="password" autocomplete="new-password" required></label>
+                <p class="form-msg" id="pw-msg" role="alert"></p>
+                <div><button class="btn btn-primary" type="submit">Save password</button></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>Send traffic from a client</h2></div>
+            <div class="panel-body" style="display:grid;gap:18px">
+              <p style="color:var(--muted)">Clients send requests to the <span class="mono">/lb/</span> address. The distributer picks a healthy server and adds an <span class="mono">X-Served-By</span> header to the reply.</p>
+              <div class="snippet"><code id="curl-cmd">curl -i http://localhost:8000/lb/</code><button type="button" id="btn-copy">Copy</button></div>
+              <dl class="facts">
+                <div><dt>Algorithm</dt><dd id="f-algo">-</dd></div>
+                <div><dt>Health check</dt><dd>Every 5 seconds, 3 second timeout</dd></div>
+                <div><dt>Unhealthy servers</dt><dd>Skipped until they answer again</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title">Remove server?</h2>
+    <p><strong id="confirm-name"></strong> will stop receiving requests. Its history stays in the reports.</p>
+    <div class="actions">
+      <button class="btn btn-secondary" value="no">Cancel</button>
+      <button class="btn btn-danger" value="yes">Remove server</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

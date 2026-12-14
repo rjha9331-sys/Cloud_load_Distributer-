@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in - Cloud Load Distributer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5bff'/%3E%3Cpath d='M7 16h7M14 16l11-8M14 16h11M14 16l11 8' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body class="login">
+<div class="login-shell">
+
+  <section class="stage" aria-label="How the load distributer works">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="#1f5bff"/>
+        <path d="M7 16h7M14 16l11-8M14 16h11M14 16l11 8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      </svg>
+      Cloud Load Distributer
+    </div>
+
+    <div class="stage-copy">
+      <h1>Traffic goes where the servers are healthy.</h1>
+      <p>Sign in to watch requests spread across your backends, see failures the moment they happen, and switch the balancing algorithm live.</p>
+    </div>
+
+    <svg class="topology" viewBox="0 0 640 380" role="img"
+         aria-label="Requests from clients reach the load distributer, which spreads them over three servers. When one server fails, traffic moves to the other two.">
+      <!-- links -->
+      <path class="t-link" d="M110 190H250"/>
+      <path class="t-link" d="M370 190C440 190 440 62 520 62"/>
+      <path class="t-link fail-link" d="M370 190H520"/>
+      <path class="t-link" d="M370 190C440 190 440 318 520 318"/>
+
+      <!-- clients -->
+      <g class="t-node">
+        <rect x="10" y="150" width="100" height="80" rx="8"/>
+        <text class="t-name" x="60" y="186" text-anchor="middle">Clients</text>
+        <text class="t-state" x="60" y="206" text-anchor="middle" fill="#8ba3bb">requests in</text>
+      </g>
+
+      <!-- balancer -->
+      <g class="t-node t-lb">
+        <rect x="250" y="150" width="120" height="80" rx="8"/>
+        <text x="310" y="186" text-anchor="middle">Load distributer</text>
+        <text class="t-state" x="310" y="206" text-anchor="middle" fill="#cfdcff">health checked</text>
+      </g>
+
+      <!-- server 1 -->
+      <g class="t-node">
+        <rect x="520" y="30" width="110" height="64" rx="8"/>
+        <text class="t-name" x="534" y="56">Server 1</text>
+        <text class="t-state t-ok" x="534" y="76">healthy</text>
+        <circle class="t-led" cx="612" cy="62" r="4"/>
+      </g>
+      <!-- server 2 (fails, then recovers) -->
+      <g class="t-node">
+        <rect class="fail-node-rect" x="520" y="158" width="110" height="64" rx="8"/>
+        <text class="t-name" x="534" y="184">Server 2</text>
+        <text class="t-state t-ok fail-ok" x="534" y="204">healthy</text>
+        <text class="t-state t-down fail-bad" x="534" y="204">unhealthy</text>
+        <circle class="t-led fail-led" cx="612" cy="190" r="4"/>
+      </g>
+      <!-- server 3 -->
+      <g class="t-node">
+        <rect x="520" y="286" width="110" height="64" rx="8"/>
+        <text class="t-name" x="534" y="312">Server 3</text>
+        <text class="t-state t-ok" x="534" y="332">healthy</text>
+        <circle class="t-led" cx="612" cy="318" r="4"/>
+      </g>
+
+      <!-- packets: clients -> balancer -->
+      <g aria-hidden="true">
+        <circle class="t-packet t-b" r="4"><animateMotion dur="1.5s" begin="0s" repeatCount="indefinite" path="M110 190H250"/></circle>
+        <circle class="t-packet t-b" r="4"><animateMotion dur="1.5s" begin="0.5s" repeatCount="indefinite" path="M110 190H250"/></circle>
+        <circle class="t-packet t-b" r="4"><animateMotion dur="1.5s" begin="1s" repeatCount="indefinite" path="M110 190H250"/></circle>
+
+        <!-- balancer -> server 1 -->
+        <circle class="t-packet" r="4"><animateMotion dur="1.6s" begin="0s" repeatCount="indefinite" path="M370 190C440 190 440 62 520 62"/></circle>
+        <circle class="t-packet" r="4"><animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite" path="M370 190C440 190 440 62 520 62"/></circle>
+        <!-- balancer -> server 2 (stops while it is down) -->
+        <g class="fail-pkts">
+          <circle class="t-packet" r="4"><animateMotion dur="1.6s" begin="0.27s" repeatCount="indefinite" path="M370 190H520"/></circle>
+          <circle class="t-packet" r="4"><animateMotion dur="1.6s" begin="1.07s" repeatCount="indefinite" path="M370 190H520"/></circle>
+        </g>
+        <!-- balancer -> server 3 -->
+        <circle class="t-packet" r="4"><animateMotion dur="1.6s" begin="0.53s" repeatCount="indefinite" path="M370 190C440 190 440 318 520 318"/></circle>
+        <circle class="t-packet" r="4"><animateMotion dur="1.6s" begin="1.33s" repeatCount="indefinite" path="M370 190C440 190 440 318 520 318"/></circle>
+
+        <!-- extra traffic to servers 1 and 3 while server 2 is down -->
+        <g class="fail-bad">
+          <circle class="t-packet" r="4"><animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite" path="M370 190C440 190 440 62 520 62"/></circle>
+          <circle class="t-packet" r="4"><animateMotion dur="1.6s" begin="1.2s" repeatCount="indefinite" path="M370 190C440 190 440 318 520 318"/></circle>
+        </g>
+      </g>
+    </svg>
+
+    <p class="stage-foot">Round Robin and Least Connections, with health checks every 5 seconds.</p>
+  </section>
+
+  <main class="form-side">
+    <div class="login-card">
+      <h2 id="form-title">{{ 'Create account' if mode == 'register' else 'Sign in' }}</h2>
+      <p class="sub">Cloud Load Distributer</p>
+
+      <div class="tabs" role="tablist">
+        <button type="button" id="tab-login" role="tab" class="{{ '' if mode == 'register' else 'on' }}">Sign in</button>
+        <button type="button" id="tab-register" role="tab" class="{{ 'on' if mode == 'register' else '' }}">Create account</button>
+      </div>
+
+      <form class="login-form" method="post" action="{{ url_for('login') }}" id="login-form" {% if mode == 'register' %}hidden{% endif %}>
+        {% if error and mode != 'register' %}
+        <div class="alert" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <label class="field">
+          <span>Username</span>
+          <input class="input" name="username" type="text" autocomplete="username"
+                 autocapitalize="none" spellcheck="false" required
+                 value="{{ username }}" {% if not username %}autofocus{% endif %}>
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <div class="pw-wrap">
+            <input class="input" id="password" name="password" type="password"
+                   autocomplete="current-password" required {% if username %}autofocus{% endif %}>
+            <button class="pw-toggle" type="button" id="pw-toggle" aria-controls="password" aria-pressed="false">Show</button>
+          </div>
+        </label>
+
+        <label class="remember">
+          <input type="checkbox" name="remember"> Keep me signed in on this device
+        </label>
+
+        <button class="btn btn-primary" type="submit" id="submit">Sign in</button>
+      </form>
+
+      <form class="login-form" method="post" action="{{ url_for('register') }}" id="register-form" novalidate {% if mode != 'register' %}hidden{% endif %}>
+        {% if error and mode == 'register' %}
+        <div class="alert" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <label class="field">
+          <span>Choose a username</span>
+          <input class="input" id="r-user" name="username" type="text" autocomplete="username"
+                 autocapitalize="none" spellcheck="false" maxlength="20" value="{{ username if mode == 'register' else '' }}">
+          <small class="field-hint">3-20 characters: letters, numbers, . - _</small>
+          <small class="field-err" id="r-user-err"></small>
+        </label>
+
+        <label class="field">
+          <span>Choose a password</span>
+          <input class="input" id="r-pass" name="password" type="password" autocomplete="new-password">
+          <small class="field-hint">At least 8 characters</small>
+          <small class="field-err" id="r-pass-err"></small>
+        </label>
+
+        <label class="field">
+          <span>Repeat password</span>
+          <input class="input" id="r-conf" name="confirm" type="password" autocomplete="new-password">
+          <small class="field-err" id="r-conf-err"></small>
+        </label>
+
+        <button class="btn btn-primary" type="submit" id="r-submit">Create account</button>
+      </form>
+
+      <p class="help">
+        Forgot the password? Create a new account here, or on the server run <code>python app.py --reset-admin</code>.
+      </p>
+    </div>
+  </main>
+
+</div>
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>
